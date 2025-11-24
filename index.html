@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Упрощение логических выражений - Южный город</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffde00, #ff8c00, #ff6b6b);
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', sans-serif;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 8px solid #ff8c00;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8c00, #ffde00);
+            border-radius: 20px;
+            border: 5px solid #2e86ab;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .main-title {
+            font-size: 3.2em;
+            font-weight: bold;
+            color: #2e86ab;
+            text-shadow: 3px 3px 0 #ffde00, 
+                        6px 6px 0 rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.8em;
+            color: #d35400;
+            font-weight: bold;
+            background: #ffde00;
+            padding: 12px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            border: 3px solid #ff8c00;
+        }
+
+        .horizontal-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card-row {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .assignment-card {
+            background: linear-gradient(145deg, #ffffff, #ffeaa7);
+            border: 5px solid;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .assignment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #ff6b6b, #ff8c00, #ffde00, #2e86ab);
+        }
+
+        .assignment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 140, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px dashed #ff8c00;
+        }
+
+        .assignment-number {
+            background: linear-gradient(45deg, #ff6b6b, #ff8c00);
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.4em;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+            border: 3px solid white;
+        }
+
+        .assignment-type {
+            background: #2e86ab;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            border: 3px solid #ffde00;
+        }
+
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 15px;
+        }
+
+        .exercise-item {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 18px;
+            border-radius: 15px;
+            border-left: 6px solid;
+            transition: all 0.3s ease;
+            border: 3px solid;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .exercise-item:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 1);
+        }
+
+        .expression {
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .answer {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(46, 134, 171, 0.1);
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2e86ab;
+            border-left: 4px solid #2e86ab;
+        }
+
+        .exercise-item.active .answer {
+            display: block;
+        }
+
+        .difficulty-easy { 
+            border-color: #00b894; 
+            background: rgba(0, 184, 148, 0.1);
+        }
+        .difficulty-medium { 
+            border-color: #fdcb6e; 
+            background: rgba(253, 203, 110, 0.1);
+        }
+        .difficulty-hard { 
+            border-color: #e17055; 
+            background: rgba(225, 112, 85, 0.1);
+        }
+
+        .info-card {
+            background: linear-gradient(145deg, #a29bfe, #74b9ff);
+            border: 5px solid #2e86ab;
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .info-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffeaa7;
+            text-shadow: 2px 2px 0 #2e86ab;
+        }
+
+        .info-content {
+            font-size: 1.3em;
+            line-height: 1.5;
+        }
+
+        .reward {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+            border-radius: 15px;
+            border: 3px solid #ff8c00;
+            text-align: center;
+            font-weight: bold;
+            color: #d35400;
+            font-size: 1.1em;
+        }
+
+        .school-logo {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #2e86ab;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.4em;
+            border: 4px solid #ffde00;
+        }
+
+        @media (max-width: 768px) {
+            .card-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-title {
+                font-size: 2.4em;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .exercise-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .expression {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">Упрощение логических выражений</h1>
+            <div class="subtitle">для 10 класса "ОЦ "Южный город"</div>
+        </div>
+
+        <div class="horizontal-cards">
+            <!-- Строка 1 -->
+            <div class="card-row">
+                <div class="info-card">
+                    <div class="info-title">Задание 1</div>
+                    <div class="info-content">Упрощение базовых логических выражений с использованием основных законов алгебры логики</div>
+                </div>
+                <div class="assignment-card">
+                    <div class="card-header">
+                        <div class="assignment-number">УПРОСТИТЬ</div>
+                        <div class="assignment-type">БАЗОВЫЕ ОПЕРАЦИИ</div>
+                    </div>
+                    <div class="exercise-grid">
+                        <div class="exercise-item difficulty-easy">
+                            <span class="expression">а) \( A \cdot B \cdot \overline{A} \cdot B + B \)</span>
+                            <div class="answer">Ответ: \( B \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-medium">
+                            <span class="expression">б) \( (A + B) \cdot (\overline{A} + \overline{B}) \)</span>
+                            <div class="answer">Ответ: \( A \cdot \overline{B} + \overline{A} \cdot B \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-medium">
+                            <span class="expression">в) \( A \cdot B + \overline{B} + \overline{A} \cdot B \)</span>
+                            <div class="answer">Ответ: \( \overline{B} + B = 1 \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">г) \( (\overline{A} + B) \cdot \overline{C} \cdot (C + A \cdot \overline{B}) \)</span>
+                            <div class="answer">Ответ: \( \overline{A} \cdot \overline{C} \cdot A \cdot \overline{B} = 0 \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">д) \( \overline{A} \cdot \overline{C} + A \cdot B + \overline{A} \cdot C + A \cdot \overline{B} \)</span>
+                            <div class="answer">Ответ: \( \overline{A} + A = 1 \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">е) \( A \cdot (\overline{B} \cdot \overline{C} + B \cdot C) + A \cdot (B \cdot \overline{C} + \overline{B} \cdot C) \)</span>
+                            <div class="answer">Ответ: \( A \)</div>
+                        </div>
+                    </div>
+                    <div class="reward">Цель: освоить основные законы упрощения</div>
+                </div>
+            </div>
+
+            <!-- Строка 2 -->
+            <div class="card-row">
+                <div class="info-card">
+                    <div class="info-title">Задание 2</div>
+                    <div class="info-content">Комбинированные выражения с использованием сложных логических операций и преобразований</div>
+                </div>
+                <div class="assignment-card">
+                    <div class="card-header">
+                        <div class="assignment-number">УПРОСТИТЬ</div>
+                        <div class="assignment-type">КОМБИНИРОВАННЫЕ</div>
+                    </div>
+                    <div class="exercise-grid">
+                        <div class="exercise-item difficulty-easy">
+                            <span class="expression">а) \( A \cdot \overline{(\overline{B} + C)} \)</span>
+                            <div class="answer">Ответ: \( A \cdot B \cdot \overline{C} \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-medium">
+                            <span class="expression">б) \( \overline{(A + \overline{B})} + \overline{(A + B)} + A \cdot B \)</span>
+                            <div class="answer">Ответ: \( \overline{A} \cdot B + \overline{A} \cdot \overline{B} + A \cdot B = \overline{A} + A \cdot B = \overline{A} + B \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-medium">
+                            <span class="expression">в) \( A + \overline{(A + B)} + \overline{A} \cdot B \)</span>
+                            <div class="answer">Ответ: \( A + \overline{A} \cdot \overline{B} + \overline{A} \cdot B = A + \overline{A} = 1 \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-easy">
+                            <span class="expression">г) \( \overline{(A + \overline{B} + \overline{C})} \)</span>
+                            <div class="answer">Ответ: \( \overline{A} \cdot B \cdot C \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-medium">
+                            <span class="expression">д) \( \overline{(A + B)} \cdot A \cdot \overline{B} \)</span>
+                            <div class="answer">Ответ: \( \overline{A} \cdot \overline{B} \cdot A \cdot \overline{B} = 0 \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">е) \( A + \overline{B \cdot \overline{C}} + \overline{(\overline{A} + B + \overline{C})} \)</span>
+                            <div class="answer">Ответ: \( A + \overline{B} + C + A \cdot \overline{B} \cdot C = A + \overline{B} + C \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">ж) \( (A + B + C) \cdot \overline{(\overline{A} \cdot \overline{B})} + C \)</span>
+                            <div class="answer">Ответ: \( (A + B + C) \cdot (A + B) + C = A + B + C \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">з) \( A \cdot \overline{(\overline{C} + \overline{B})} + \overline{(\overline{A} + B)} \cdot C + A \cdot C \)</span>
+                            <div class="answer">Ответ: \( A \cdot B \cdot C + A \cdot \overline{B} \cdot C + A \cdot C = A \cdot C \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-easy">
+                            <span class="expression">и) \( (A + B) \cdot (\overline{A} + B) \cdot (\overline{A} + \overline{B}) \)</span>
+                            <div class="answer">Ответ: \( \overline{A} \cdot B \)</div>
+                        </div>
+                    </div>
+                    <div class="reward">Цель: развить навыки комбинирования операций</div>
+                </div>
+            </div>
+
+            <!-- Строка 3 -->
+            <div class="card-row">
+                <div class="info-card">
+                    <div class="info-title">Задание 3</div>
+                    <div class="info-content">Выражения с импликацией и другими сложными логическими связками</div>
+                </div>
+                <div class="assignment-card">
+                    <div class="card-header">
+                        <div class="assignment-number">УПРОСТИТЬ</div>
+                        <div class="assignment-type">ИМПЛИКАЦИИ</div>
+                    </div>
+                    <div class="exercise-grid">
+                        <div class="exercise-item difficulty-medium">
+                            <span class="expression">а) \( \overline{(A \rightarrow C)} \cdot C \)</span>
+                            <div class="answer">Ответ: \( A \cdot \overline{C} \cdot C = 0 \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">б) \( \overline{(\overline{A} \rightarrow \overline{B})} + \overline{(\overline{A} \rightarrow B)} + A \cdot B \)</span>
+                            <div class="answer">Ответ: \( \overline{A} \cdot B + \overline{A} \cdot \overline{B} + A \cdot B = \overline{A} + B \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">в) \( A + \overline{(\overline{A} \rightarrow B)} + \overline{(A + \overline{B})} \)</span>
+                            <div class="answer">Ответ: \( A + \overline{A} \cdot \overline{B} + \overline{A} \cdot B = A + \overline{A} = 1 \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">г) \( \overline{(\overline{A} \rightarrow (B \rightarrow \overline{C}))} \)</span>
+                            <div class="answer">Ответ: \( \overline{A} \cdot B \cdot C \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-medium">
+                            <span class="expression">д) \( \overline{(\overline{A} \rightarrow B)} \cdot \overline{(A \rightarrow B)} \)</span>
+                            <div class="answer">Ответ: \( \overline{A} \cdot \overline{B} \cdot A \cdot \overline{B} = 0 \)</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">е) \( A + \overline{B \cdot \overline{C}} + \overline{(A \rightarrow \overline{\overline{B} \cdot C})} \)</span>
+                            <div class="answer">Ответ: \( A + \overline{B} + C + A \cdot (B + \overline{C}) = A + \overline{B} + C \)</div>
+                        </div>
+                    </div>
+                    <div class="reward">Цель: освоить преобразование импликаций</div>
+                </div>
+            </div>
+
+            <!-- Строка 4 -->
+            <div class="card-row">
+                <div class="info-card">
+                    <div class="info-title">Задание 4</div>
+                    <div class="info-content">Решение логических уравнений с несколькими переменными и операциями</div>
+                </div>
+                <div class="assignment-card">
+                    <div class="card-header">
+                        <div class="assignment-number">РЕШИТЬ</div>
+                        <div class="assignment-type">УРАВНЕНИЯ</div>
+                    </div>
+                    <div class="exercise-grid">
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">а) \( A + \overline{B} + (B \rightarrow (C + D)) = 0 \)</span>
+                            <div class="answer">Ответ: A=0, B=1, C=0, D=0</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">б) \( (A \rightarrow C) + B \cdot A + \overline{D} = 0 \)</span>
+                            <div class="answer">Ответ: A=1, B=0, C=0, D=1</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">в) \( (\overline{A} + C) \rightarrow (\overline{B} + C + D) = 0 \)</span>
+                            <div class="answer">Ответ: A=0, B=1, C=0, D=0</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">г) \( (A \rightarrow \overline{C}) + \overline{B} \cdot C \cdot A + D = 0 \)</span>
+                            <div class="answer">Ответ: A=1, B=1, C=1, D=0</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">д) \( (\overline{(B + C)} \cdot A) \rightarrow (\overline{(A + C)} + D) = 0 \)</span>
+                            <div class="answer">Ответ: A=1, B=0, C=0, D=0</div>
+                        </div>
+                        <div class="exercise-item difficulty-hard">
+                            <span class="expression">е) \( (A \rightarrow C) \cdot (A \rightarrow \overline{C}) \cdot (\overline{A} \rightarrow (C \cdot \overline{B} \cdot D))=1 \)</span>
+                            <div class="answer">Ответ: A=0, B=0, C=1, D=1</div>
+                        </div>
+                    </div>
+                    <div class="reward">Цель: научиться решать сложные логические уравнения</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="school-logo">
+            Образовательный центр "Южный город"
+        </div>
+    </div>
+
+    <!-- Подключение MathJax для рендеринга математических выражений -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <script>
+        // Добавляем обработчики клика для показа ответов
+        document.querySelectorAll('.exercise-item').forEach(item => {
+            item.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+</html>
